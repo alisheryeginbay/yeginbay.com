@@ -16,7 +16,6 @@ export const SITE = {
 export const PAGES = [
   { path: "/writings", title: "Writings" },
   { path: "/books", title: "Books" },
-  { path: "/music", title: "Music" },
   { path: "/photos", title: "Photos" },
 ];
 

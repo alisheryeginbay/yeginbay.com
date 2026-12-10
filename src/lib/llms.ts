@@ -40,7 +40,6 @@ ${rows.join("\n")}
 
 - [Home](${abs("/")}): who I am and what I'm working on
 - [Books](${abs("/books")}): what I've read and am reading
-- [Music](${abs("/music")}): what I'm listening to
 - [RSS feed](${abs("/index.xml")})
 - [Sitemap](${abs("/sitemap.xml")})
 `);
