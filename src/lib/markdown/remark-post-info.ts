@@ -1,9 +1,8 @@
 // Notes in the front matter what the layout needs to know about a post's
-// text: whether it starts with a letter (`startsWithLetter`, for the drop
-// cap, whose font only has A to Z), whether it has maths (`hasMath`, for the
-// KaTeX stylesheet), and a plain-text summary (`summary`, for feeds and the
-// description): the opening paragraphs, up to about SUMMARY_WORDS words.
-// Also the site's pages it links to (`links`).
+// text: whether it has maths (`hasMath`, for the KaTeX stylesheet), and a
+// plain-text summary (`summary`, for feeds and the description): the
+// opening paragraphs, up to about SUMMARY_WORDS words. Also the site's pages
+// it links to (`links`).
 import type { Root } from "mdast";
 import type { Node, Parent } from "unist";
 import { toString } from "mdast-util-to-string";
@@ -33,7 +32,6 @@ export default function remarkPostInfo() {
 
     // Everything a reader sees, which leaves out imports and exports.
     const shown = tree.children.filter((n) => !["mdxjsEsm", "yaml"].includes(n.type));
-    frontmatter.startsWithLetter = /^\s*[A-Za-z]/.test(shown.map((n) => toString(n)).join(" "));
 
     let hasMath = false;
     visit(tree, ["math", "inlineMath"], () => {

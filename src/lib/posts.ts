@@ -80,7 +80,6 @@ export type Rendered = {
   Content: Awaited<ReturnType<typeof render>>["Content"];
   headings: Heading[];
   // Front matter remark-post-info.ts works out from the text.
-  startsWithLetter: boolean;
   hasMath: boolean;
   summary: string;
   // The site's pages it links to.
@@ -96,7 +95,6 @@ export async function renderPost(post: Post): Promise<Rendered> {
     return {
       Content,
       headings: fm.toc as Heading[],
-      startsWithLetter: Boolean(fm.startsWithLetter),
       hasMath: Boolean(fm.hasMath),
       summary: String(fm.summary ?? ""),
       links: (fm.links as string[] | undefined) ?? [],
@@ -114,18 +112,12 @@ export async function renderPost(post: Post): Promise<Rendered> {
   return {
     Content,
     headings,
-    startsWithLetter: /^\s*(<[^>]+>\s*)*[A-Za-z]/.test(html),
     hasMath: false,
     summary: summary.join(" "),
     links: [],
     citations: {},
     typstCss: meta?.css,
   };
-}
-
-// A post opens with a floriated initial, which only has the letters A to Z.
-export function hasDropCap(post: Post, rendered: Rendered): boolean {
-  return post.entry.data.dropcap && rendered.startsWithLetter;
 }
 
 let linksCache: Promise<Map<string, Post[]>> | undefined;

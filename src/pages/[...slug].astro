@@ -8,7 +8,7 @@ import Base from "../layouts/Base.astro";
 import { isoDate, isoDateTime, longDate } from "../lib/dates.ts";
 import Heading from "../components/Heading.astro";
 import PostList from "../components/PostList.astro";
-import { allPosts, backlinks, hasDropCap, renderPost, type Post } from "../lib/posts.ts";
+import { allPosts, backlinks, renderPost, type Post } from "../lib/posts.ts";
 import { isExternal } from "../lib/markdown/rehype-links.ts";
 import { AUTHOR_LINKS, SITE } from "../site.ts";
 import type { Work } from "../content.config.ts";
@@ -109,7 +109,6 @@ const jsonLd = post && {
         jsonLd={jsonLd}
         authors={post.authors}
         noindex={post.noindex}
-        dropCap={hasDropCap(post, rendered)}
         hasMath={rendered.hasMath}
         typstCss={rendered.typstCss}
       >
@@ -145,7 +144,7 @@ const jsonLd = post && {
               </>
             ))}
           </p>
-          <div class:list={["post-content", { "drop-cap": hasDropCap(post, rendered) }]}>
+          <div class="post-content">
             <rendered.Content components={postComponents} />
           </div>
           <Sources {...sources!} citations={rendered.citations} />

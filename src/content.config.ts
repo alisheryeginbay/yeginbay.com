@@ -12,7 +12,6 @@ import { typstLoader } from "./lib/typst.ts";
 //   authors: [Alisher Yeginbay, Claude Opus 5.5]   # default: SITE.author
 //   noindex: true                  # built, but kept out of lists, feeds and the sitemap
 //   aliases: [/k3]                 # old addresses that redirect here
-//   dropcap: false                 # no floriated initial
 //   description: …                 # default: the opening paragraphs
 //   people:                        # for <LinkList />, see src/components/LinkList.astro
 //     - { name: Richard Feynman, url: https://en.wikipedia.org/wiki/Richard_Feynman }
@@ -62,7 +61,6 @@ const post = z.object({
   authors: z.array(z.string()).optional(),
   noindex: z.boolean().default(false),
   aliases: z.array(z.string()).default([]),
-  dropcap: z.boolean().default(true),
   description: z.string().optional(),
   people: z.array(linkRow).optional(),
   references: z.array(citable).superRefine(uniqueKeys).default([]),
