@@ -8,7 +8,6 @@ import { typstLoader } from "./lib/typst.ts";
 //   ---
 //   title: Operation K #3
 //   date: 2026-10-14T02:04:28+05:00
-//   status: notes                  # notes -> draft -> finished (the default)
 //   tags: [korean]
 //   authors: [Alisher Yeginbay, Claude Opus 5.5]   # default: SITE.author
 //   noindex: true                  # built, but kept out of lists, feeds and the sitemap
@@ -59,7 +58,6 @@ const post = z.object({
   date: z.coerce.date(),
   // When the post last changed, if git doesn't know (see src/lib/git.ts).
   lastmod: z.coerce.date().optional(),
-  status: z.enum(["notes", "draft", "finished"]).default("finished"),
   tags: z.array(z.string()).default([]),
   authors: z.array(z.string()).optional(),
   noindex: z.boolean().default(false),

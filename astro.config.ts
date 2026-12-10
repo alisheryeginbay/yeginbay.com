@@ -5,7 +5,7 @@ import svelte from "@astrojs/svelte";
 import { wgslVitePlugin } from "@vgpu/wgsl/loader-vite";
 import { defineConfig } from "astro/config";
 import type { AstroIntegration } from "astro";
-import { readdir, writeFile } from "node:fs/promises";
+import { appendFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { rehypePlugins, remarkPlugins, smartypants } from "./src/lib/markdown/index.ts";
@@ -43,7 +43,8 @@ const mdRedirects: AstroIntegration = {
         const url = "/" + file.split(path.sep).join("/");
         return `${url.replace(/\.mdx$/, ".md")} ${url} 301\n`;
       });
-      await writeFile(path.join(root, "_redirects"), rules.sort().join(""));
+      // Appended, as the adapter writes the redirects in `redirects` there too.
+      await appendFile(path.join(root, "_redirects"), rules.sort().join(""));
     },
   },
 };
@@ -62,6 +63,8 @@ export default defineConfig({
   // optimized as they're built.
   image: { domains: ["i.ytimg.com"] },
   integrations: [mdx(), svelte(), mdRedirects],
+  // Lists that /writings replaced.
+  redirects: { "/posts": "/writings", "/posts/index.xml": "/index.xml", "/tags": "/writings" },
   markdown: {
     processor: unified({ remarkPlugins, rehypePlugins, smartypants }),
     shikiConfig: { theme: codeTheme },

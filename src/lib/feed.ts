@@ -13,6 +13,8 @@ const escape = (s: string) =>
 
 export async function feed({ title, path, posts }: { title?: string; path: string; posts: Post[] }): Promise<Response> {
   const link = new URL(path, SITE.url).href;
+  // Newest first, by when each was started.
+  posts = [...posts].sort((a, b) => b.date.getTime() - a.date.getTime());
   const items = await Promise.all(
     posts.map(async (post) => {
       const url = new URL(post.url, SITE.url).href;

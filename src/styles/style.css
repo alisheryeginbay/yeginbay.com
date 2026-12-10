@@ -409,8 +409,7 @@ ul.post-list:not(.tracks) time,
   overflow-y: hidden;
 }
 
-/* "Needs revising" under an exercise whose proof needs another look, set
-   like the status in .post-meta. */
+/* "Needs revising" under an exercise whose proof needs another look. */
 .post-content .revise {
   margin: -0.4em 0 0.4em;
   color: var(--muted);
@@ -833,16 +832,12 @@ input.margin-toggle { display: none; }
 
 .post-meta .post-tag { font-style: italic; }
 
+.backlinks { margin-top: 3rem; }
+
 .post-footer {
   margin-top: 3rem;
   padding-top: 1rem;
   border-top: 1px solid var(--rule);
-}
-
-.post-status {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.75rem;
 }
 
 /* Photos, from src/pages/photos/. Each photo shows its blurred preview

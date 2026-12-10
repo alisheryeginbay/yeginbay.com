@@ -1,18 +1,14 @@
 // Every page but those of `noindex: true` posts, with when each changed.
 import { isoDateTime } from "../lib/dates.ts";
 import { listedPosts, tags } from "../lib/posts.ts";
-import { SITE } from "../site.ts";
+import { PAGES, SITE } from "../site.ts";
 
 export async function GET() {
   const posts = await listedPosts();
   const newest = (ps: typeof posts) => ps.reduce<Date | undefined>((max, p) => (!max || p.lastmod > max ? p.lastmod : max), undefined);
   const pages: [string, Date | undefined][] = [
     ["/", newest(posts)],
-    ["/writings", newest(posts)],
-    ["/books", undefined],
-    ["/photos", undefined],
-    ["/posts", newest(posts.filter((p) => p.section === "posts"))],
-    ["/tags", newest(posts)],
+    ...PAGES.map(({ path }): [string, Date | undefined] => [path, path === "/writings" ? newest(posts) : undefined]),
     ...[...(await tags())].map(([tag, ps]): [string, Date | undefined] => [`/tags/${tag}`, newest(ps)]),
     ...posts.map((p): [string, Date | undefined] => [p.url, p.lastmod]),
   ];

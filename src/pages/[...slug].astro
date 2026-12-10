@@ -6,7 +6,9 @@ import Sources from "../components/Sources.astro";
 import Toc from "../components/Toc.astro";
 import Base from "../layouts/Base.astro";
 import { isoDate, isoDateTime, longDate } from "../lib/dates.ts";
-import { allPosts, hasDropCap, renderPost, type Post } from "../lib/posts.ts";
+import Heading from "../components/Heading.astro";
+import PostList from "../components/PostList.astro";
+import { allPosts, backlinks, hasDropCap, renderPost, type Post } from "../lib/posts.ts";
 import { isExternal } from "../lib/markdown/rehype-links.ts";
 import { AUTHOR_LINKS, SITE } from "../site.ts";
 import type { Work } from "../content.config.ts";
@@ -29,8 +31,10 @@ const { post, redirect } = Astro.props;
 const target = redirect && new URL(redirect, SITE.url).href;
 
 const rendered = post && (await renderPost(post));
-// References and Further reading follow the text, and the table of contents.
+// References, Further reading and Linked from follow the text, and the
+// table of contents.
 const sources = post && { references: post.entry.data.references, further: post.entry.data.further };
+const linkedFrom = post ? ((await backlinks()).get(post.url) ?? []) : [];
 const headings = rendered ? [...rendered.headings] : [];
 if (post && sources) {
   const depth = Math.min(2, ...headings.map((h) => h.depth));
@@ -40,12 +44,11 @@ if (post && sources) {
   };
   if (sources.references.length) add("references", "References");
   if (sources.further.length) add("further-reading", "Further reading");
+  if (linkedFrom.length) add("linked-from", "Linked from");
 }
 const external = (href: string) => (isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {});
 // A post by the site's author alone needs no byline.
 const byline = post && post.authors.join(",") !== SITE.author ? post.authors : [];
-const started = post && isoDate(post.date);
-const updated = post && isoDate(post.lastmod);
 const history = post && `${SITE.repo}/commits/main/${post.source}`;
 // Posts without a description of their own are described by their opening.
 const description = post && rendered && (post.description ?? (rendered.summary || undefined));
@@ -114,11 +117,6 @@ const jsonLd = post && {
         <article class="post">
           <h1>{post.title}</h1>
           <p class="post-meta">
-            {post.status !== "finished" && (
-              <>
-                <span class="post-status">{post.status}</span> ·{" "}
-              </>
-            )}
             {byline.length > 0 && (
               <>
                 By{" "}
@@ -139,8 +137,7 @@ const jsonLd = post && {
                 ·{" "}
               </>
             )}
-            {post.status !== "finished" && "Started "}
-            <time datetime={started}>{longDate(post.date)}</time>
+            Updated <time datetime={isoDate(post.lastmod)}>{longDate(post.lastmod)}</time>
             {post.tags.map((tag) => (
               <>
                 {" "}
@@ -153,12 +150,13 @@ const jsonLd = post && {
           </div>
           <Sources {...sources!} citations={rendered.citations} />
           {/* Details for the curious, out of the way at the end. */}
+          {linkedFrom.length > 0 && (
+            <section class="backlinks">
+              <Heading level={2} text="Linked from" />
+              <PostList posts={linkedFrom} />
+            </section>
+          )}
           <footer class="post-meta post-footer">
-            {updated! > started! && (
-              <>
-                Updated <time datetime={updated}>{longDate(post.lastmod)}</time> ·{" "}
-              </>
-            )}
             <a href={post.sourceUrl}>source</a> ·{" "}
             <a href={history} {...external(history!)}>
               history

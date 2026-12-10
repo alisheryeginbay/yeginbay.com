@@ -14,26 +14,14 @@ export async function postDescription(post: Post): Promise<string> {
   return post.description ?? (await renderPost(post)).summary;
 }
 
-const SECTIONS: { section: Post["section"]; heading: string; note: string }[] = [
-  { section: "posts", heading: "Posts", note: "Essays and notes. Each links to its MDX source." },
-];
-
 const meta = (post: Post) =>
-  [isoDate(post.date), post.status !== "finished" && post.status, post.tags.length > 0 && post.tags.join(", ")].filter(Boolean).join("; ");
+  [`updated ${isoDate(post.lastmod)}`, post.tags.length > 0 && post.tags.join(", ")].filter(Boolean).join("; ");
 
 export async function llmsTxt(): Promise<Response> {
-  const posts = await listedPosts();
-  const sections = await Promise.all(
-    SECTIONS.map(async ({ section, heading, note }) => {
-      const rows = await Promise.all(
-        posts
-          .filter((p) => p.section === section)
-          .map(async (p) => {
-            const description = (await postDescription(p)).replace(/\s+/g, " ").trim();
-            return `- [${p.title}](${abs(p.sourceUrl)}) (${meta(p)})${description ? `: ${description}` : ""}`;
-          }),
-      );
-      return rows.length ? `## ${heading}\n\n${note}\n\n${rows.join("\n")}` : "";
+  const rows = await Promise.all(
+    (await listedPosts()).map(async (p) => {
+      const description = (await postDescription(p)).replace(/\s+/g, " ").trim();
+      return `- [${p.title}](${abs(p.sourceUrl)}) (${meta(p)})${description ? `: ${description}` : ""}`;
     }),
   );
   return text(`# ${SITE.title}
@@ -42,7 +30,11 @@ export async function llmsTxt(): Promise<Response> {
 
 Every post is published as its source next to the page: ${abs("/about")} has its source at ${abs("/about.mdx")} (or ${abs("/about.md")}). Every listed post's source, in one file: ${abs("/llms-full.txt")}. The writing is under the licence at ${abs("/LICENSE")}.
 
-${sections.filter(Boolean).join("\n\n")}
+## Pages
+
+Every page, most recently updated first, each linking to its MDX source.
+
+${rows.join("\n")}
 
 ## Optional
 
@@ -72,7 +64,6 @@ export async function llmsFullTxt(): Promise<Response> {
         `Authors: ${p.authors.join(", ")}`,
         `Published: ${isoDate(p.date)}`,
         p.lastmod > p.date && `Updated: ${isoDate(p.lastmod)}`,
-        p.status !== "finished" && `Status: ${p.status}`,
         p.tags.length > 0 && `Tags: ${p.tags.join(", ")}`,
       ].filter((line) => line !== false);
       return `${header.join("\n")}\n\n${await body(p)}`;
@@ -80,7 +71,7 @@ export async function llmsFullTxt(): Promise<Response> {
   );
   return text(`# ${SITE.title}: everything
 
-> ${SITE.description} Every listed post, newest first, as its MDX source. Posts are separated by a line of = signs.
+> ${SITE.description} Every listed post, most recently updated first, as its MDX source. Posts are separated by a line of = signs.
 
 ${parts.join("\n\n" + "=".repeat(80) + "\n\n")}
 `);

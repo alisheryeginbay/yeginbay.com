@@ -20,6 +20,7 @@ import rehypeSidenotes from "./rehype-sidenotes.ts";
 import remarkCitations from "./remark-citations.ts";
 import remarkPostInfo from "./remark-post-info.ts";
 import remarkViz from "./remark-viz.ts";
+import remarkWikilinks from "./remark-wikilinks.ts";
 
 export type { Heading };
 
@@ -29,7 +30,7 @@ export const smartypants = { dashes: "oldschool", quotes: false, backticks: fals
 
 // Citations become numbers before the summary is taken, so it reads [1]
 // rather than [@key].
-export const remarkPlugins: RemarkPlugins = [remarkMath, remarkCitations, remarkPostInfo, remarkViz];
+export const remarkPlugins: RemarkPlugins = [remarkWikilinks, remarkMath, remarkCitations, remarkPostInfo, remarkViz];
 
 // Headings take their ids before footnotes become sidenotes, so a heading
 // holding a footnote is still seen to hold a link.

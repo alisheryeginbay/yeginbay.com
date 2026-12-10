@@ -16,7 +16,6 @@ export type Post = {
   title: string;
   date: Date;
   lastmod: Date;
-  status: "notes" | "draft" | "finished";
   tags: string[];
   authors: string[];
   noindex: boolean;
@@ -42,7 +41,6 @@ function toPost(section: Section, entry: CollectionEntry<Section>): Post {
     title: data.title,
     date: data.date,
     lastmod: (section === "posts" ? lastCommitDate(source) : undefined) ?? data.lastmod ?? data.date,
-    status: data.status,
     tags: data.tags,
     authors: data.authors ?? [SITE.author],
     noindex: data.noindex,
@@ -55,7 +53,7 @@ function toPost(section: Section, entry: CollectionEntry<Section>): Post {
 
 let cache: Promise<Post[]> | undefined;
 
-// Every post, newest first. Drafts (`draft: true`) only under `astro dev`.
+// Every post, most recently updated first. Drafts (`draft: true`) only under `astro dev`.
 export function allPosts(): Promise<Post[]> {
   cache ??= (async () => {
     // Proofs (content/proofs/) are kept, but not published for now.
@@ -63,10 +61,14 @@ export function allPosts(): Promise<Post[]> {
     const posts = (
       await Promise.all(sections.map(async (section) => (await getCollection(section)).map((entry) => toPost(section, entry))))
     ).flat();
-    return posts.filter((p) => import.meta.env.DEV || !p.entry.data.draft).sort((a, b) => b.date.getTime() - a.date.getTime());
+    return posts.filter((p) => import.meta.env.DEV || !p.entry.data.draft).sort((a, b) => b.lastmod.getTime() - a.lastmod.getTime());
   })();
   return cache;
 }
+
+// A to Z by title, passing over punctuation such as opening quotes.
+const collator = new Intl.Collator("en", { ignorePunctuation: true });
+export const byTitle = (a: Post, b: Post) => collator.compare(a.title, b.title);
 
 // The posts that are listed: everything but `noindex: true` ones, which are
 // built but kept out of the writings list, tag pages, feeds and the sitemap.
@@ -81,6 +83,8 @@ export type Rendered = {
   startsWithLetter: boolean;
   hasMath: boolean;
   summary: string;
+  // The site's pages it links to.
+  links: string[];
   // How many times each reference is cited, by key (remark-citations.ts).
   citations: Record<string, number>;
   typstCss?: string;
@@ -95,6 +99,7 @@ export async function renderPost(post: Post): Promise<Rendered> {
       startsWithLetter: Boolean(fm.startsWithLetter),
       hasMath: Boolean(fm.hasMath),
       summary: String(fm.summary ?? ""),
+      links: (fm.links as string[] | undefined) ?? [],
       citations: (fm.citations as Record<string, number> | undefined) ?? {},
     };
   }
@@ -112,6 +117,7 @@ export async function renderPost(post: Post): Promise<Rendered> {
     startsWithLetter: /^\s*(<[^>]+>\s*)*[A-Za-z]/.test(html),
     hasMath: false,
     summary: summary.join(" "),
+    links: [],
     citations: {},
     typstCss: meta?.css,
   };
@@ -120,6 +126,33 @@ export async function renderPost(post: Post): Promise<Rendered> {
 // A post opens with a floriated initial, which only has the letters A to Z.
 export function hasDropCap(post: Post, rendered: Rendered): boolean {
   return post.entry.data.dropcap && rendered.startsWithLetter;
+}
+
+let linksCache: Promise<Map<string, Post[]>> | undefined;
+
+// The pages that link to each page, by its url, A to Z. A link to one of a
+// page's aliases counts as a link to the page.
+export function backlinks(): Promise<Map<string, Post[]>> {
+  linksCache ??= (async () => {
+    const posts = [...(await allPosts())].sort(byTitle);
+    const urlOf = new Map<string, string>();
+    for (const p of posts) {
+      urlOf.set(p.url, p.url);
+      for (const alias of p.aliases) urlOf.set(alias.replace(/(.)\/$/, "$1"), p.url);
+    }
+    const rendered = await Promise.all(posts.map(renderPost));
+    const byUrl = new Map<string, Post[]>();
+    posts.forEach((from, i) => {
+      const urls = new Set(rendered[i].links.map((link) => urlOf.get(link)));
+      for (const url of urls) {
+        if (!url || url === from.url) continue;
+        if (!byUrl.has(url)) byUrl.set(url, []);
+        byUrl.get(url)!.push(from);
+      }
+    });
+    return byUrl;
+  })();
+  return linksCache;
 }
 
 export async function tags(): Promise<Map<string, Post[]>> {

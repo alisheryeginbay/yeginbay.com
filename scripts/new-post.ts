@@ -1,5 +1,6 @@
 #!/usr/bin/env bun
-// Starts a post in notes form, at content/posts/<name>.mdx:
+// Starts a page at content/posts/<name>.mdx, which is at /<name> and is
+// linked to from other pages as [[name]]:
 //
 //   bun run new <name>
 //
@@ -36,16 +37,8 @@ await writeFile(
   `---
 title: ${title}
 date: ${date}
-status: notes
-tags: []
-references: []
 ---
 
-## Question
-
-## Current understanding
-
-## Open questions
 `,
 );
 console.log(`new-post: wrote ${path.relative(process.cwd(), file)}`);

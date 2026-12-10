@@ -1,7 +1,6 @@
 #metadata((
   title: "Linear Algebra Done Right: Proofs",
   date: "2026-10-13T12:00:00+05:00",
-  status: "notes",
   tags: ("mathematics",),
   aliases: ("/ladr-proofs",),
 )) <frontmatter>

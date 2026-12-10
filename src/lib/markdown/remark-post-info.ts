@@ -3,6 +3,7 @@
 // cap, whose font only has A to Z), whether it has maths (`hasMath`, for the
 // KaTeX stylesheet), and a plain-text summary (`summary`, for feeds and the
 // description): the opening paragraphs, up to about SUMMARY_WORDS words.
+// Also the site's pages it links to (`links`).
 import type { Root } from "mdast";
 import type { Node, Parent } from "unist";
 import { toString } from "mdast-util-to-string";
@@ -51,5 +52,12 @@ export default function remarkPostInfo() {
       if (words >= SUMMARY_WORDS) break;
     }
     frontmatter.summary = paragraphs.join(" ");
+
+    // The pages on the site it links to, for backlinks() in src/lib/posts.ts.
+    const links = new Set<string>();
+    visit(tree, "link", (node) => {
+      if (node.url.startsWith("/")) links.add(node.url.replace(/[?#].*$/, "").replace(/(.)\/$/, "$1"));
+    });
+    frontmatter.links = [...links];
   };
 }
