@@ -4,7 +4,7 @@ import { unified } from "@astrojs/markdown-remark";
 import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
 import type { AstroIntegration } from "astro";
-import { appendFile, readdir } from "node:fs/promises";
+import { appendFile, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { rehypePlugins, remarkPlugins, smartypants } from "./src/lib/markdown/index.ts";
@@ -42,8 +42,12 @@ const mdRedirects: AstroIntegration = {
         const url = "/" + file.split(path.sep).join("/");
         return `${url.replace(/\.mdx$/, ".md")} ${url} 301\n`;
       });
-      // Appended, as the adapter writes the redirects in `redirects` there too.
-      await appendFile(path.join(root, "_redirects"), rules.sort().join(""));
+      // Appended, as the adapter writes the redirects in `redirects` there too,
+      // without a trailing newline, so add one before our rules.
+      const file = path.join(root, "_redirects");
+      const existing = await readFile(file, "utf8").catch(() => "");
+      const sep = existing && !existing.endsWith("\n") ? "\n" : "";
+      await appendFile(file, sep + rules.sort().join(""));
     },
   },
 };
